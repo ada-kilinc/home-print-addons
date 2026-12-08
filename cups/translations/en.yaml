@@ -1,0 +1,7 @@
+configuration:
+  paper_size:
+    name: Paper size
+    description: Default paper size for new queues. Existing queues keep theirs.
+  virtual_printer:
+    name: Virtual test printer
+    description: Adds "Home Print Virtual", a printer that saves jobs instead of printing them.

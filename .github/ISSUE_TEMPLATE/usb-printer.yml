@@ -1,0 +1,75 @@
+name: USB printer report (Home Print CUPS)
+description: Tell us how the CUPS add-on worked with your USB printer, good or bad.
+title: "USB printer: "
+labels: ["cups", "usb-printer"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! USB support is experimental, so every report helps, including "it just worked".
+  - type: input
+    id: model
+    attributes:
+      label: Printer make and model
+      placeholder: Samsung SCX-4623F
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection shown on the Printers page
+      options:
+        - USB
+        - USB (driverless)
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: Driver shown on the Printers page
+      placeholder: drv:///splix-samsung.drv/scx4623f.ppd
+    validations:
+      required: true
+  - type: dropdown
+    id: chosen_by
+    attributes:
+      label: Who picked the driver?
+      options:
+        - Automatic
+        - Chosen by me
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Did the test page print? Did Home Print find the queue? Anything odd?
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: Add-on version
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Machine
+      options:
+        - Raspberry Pi or other ARM (aarch64)
+        - PC or other x86 (amd64)
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Add-on log
+      description: Settings → Add-ons → Home Print CUPS → Log.
+      render: text
