@@ -59,6 +59,8 @@ Queues you add yourself with CUPS's command-line tools show as
   on the machine. If another CUPS add-on is running, this one doesn't start
   CUPS: the log and the Printers page say "Port 631 is already in use".
   Stop the other add-on and restart this one.
+- **Two identical printers without serial numbers** look the same to CUPS,
+  so only one of them can be shared. Most printers report a serial number.
 - Queues and settings are kept in the add-on's data, so they survive
   updates and are included in backups.
 - Home Assistant's built-in IPP integration may also discover the queues.

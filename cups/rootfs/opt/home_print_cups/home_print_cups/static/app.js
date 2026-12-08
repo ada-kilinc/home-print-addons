@@ -56,7 +56,7 @@ function action(printer, label, name, { confirmText, danger } = {}) {
   if (danger) button.className = "danger";
   button.onclick = () => {
     if (confirmText && !confirm(confirmText)) return;
-    act(button, `api/printers/${encodeURIComponent(printer.key)}/${name}`);
+    act(button, `api/printers/${name}`, { key: printer.key });
   };
   return button;
 }
@@ -164,11 +164,10 @@ async function searchDrivers() {
     );
     button.onclick = () => {
       $("driver-dialog").close();
-      act(
-        button,
-        `api/printers/${encodeURIComponent(chosenPrinter.key)}/driver`,
-        { driver: d.name },
-      );
+      act(button, "api/printers/driver", {
+        key: chosenPrinter.key,
+        driver: d.name,
+      });
     };
     return el("li", {}, button);
   });

@@ -13,7 +13,7 @@ from . import autosetup
 from .cups import CupsError, Runner
 from .devices import UsbPrinter
 from .drivers import EVERYWHERE, Driver, parse_lpinfo_m, search_drivers
-from .state import load_state, save_state
+from .state import State, load_state, save_state
 from .status import parse_lpstat, scheduler_running
 
 _LOGGER = logging.getLogger(__name__)
@@ -50,30 +50,57 @@ class Manager:
         self._printers: dict[str, UsbPrinter] = {}
         self._drivers: list[Driver] | None = None
         self._last_error: str | None = None
+        self._seen: set[str] = set()
+        self._retry = False
 
     # -- scanning ---------------------------------------------------------
 
-    def _reconcile(self, force: bool) -> None:
-        before = copy.deepcopy(self._state)
-        self._state, printers = autosetup.reconcile(
-            self._runner, self._state, self._paper_size, force=force
+    def _save(self, state: State) -> None:
+        """Keep ``state`` and write it if it changed. Actions work on a copy,
+        so a command that fails halfway leaves the old state in place."""
+        if state != self._state:
+            self._state = state
+            save_state(self._state_path, state)
+
+    def _reconcile(self, **kwargs: Any) -> None:
+        state, printers = autosetup.reconcile(
+            self._runner,
+            copy.deepcopy(self._state),
+            self._paper_size,
+            **kwargs,
         )
         self._printers = {p.key: p for p in printers}
-        if self._state != before:
-            save_state(self._state_path, self._state)
+        self._save(state)
 
     def rescan(self) -> None:
         with self._lock:
             self._reconcile(force=True)
 
     def tick(self) -> None:
-        """One background scan. A printer plugged in again gets a retry."""
+        """One background scan.
+
+        A printer that appears (plugged in, or again) gets failed setups
+        retried. A new printer on the usb backend waits one scan: ipp-usb may
+        announce it as driverless a few seconds later. With another CUPS on
+        port 631 nothing runs, so that CUPS is never touched.
+        """
         with self._lock:
+            if self._port_busy_flag.exists():
+                return
             try:
-                seen = {p.key for p in autosetup.scan(self._runner)}
-                self._reconcile(force=bool(seen - set(self._printers)))
+                printers = autosetup.scan(self._runner)
+                seen = {p.key for p in printers}
+                appeared = seen - self._seen
+                hold = frozenset(
+                    p.key for p in printers if p.key in appeared and not p.ipp_usb
+                )
+                self._retry = self._retry or bool(appeared)
+                self._reconcile(force=self._retry, printers=printers, hold=hold)
+                self._seen = seen
+                if not hold:
+                    self._retry = False
                 self._last_error = None
-            except CupsError as err:
+            except Exception as err:  # keep the scan thread alive
                 if str(err) != self._last_error:
                     _LOGGER.error("Scan failed: %s", err)
                 self._last_error = str(err)
@@ -183,10 +210,15 @@ class Manager:
             printer = self._printers.get(key)
             if printer is None:
                 raise BadRequest("Plug the printer in to change its driver.")
-            self._state = autosetup.set_driver(
-                self._runner, self._state, printer, driver, self._paper_size
+            self._save(
+                autosetup.set_driver(
+                    self._runner,
+                    copy.deepcopy(self._state),
+                    printer,
+                    driver,
+                    self._paper_size,
+                )
             )
-            save_state(self._state_path, self._state)
 
     def test_page(self, key: str) -> None:
         with self._lock:
@@ -206,19 +238,22 @@ class Manager:
                 self._runner.run(["lpadmin", "-x", self._manual_queue(key)])
                 return
             self._known(key)
-            self._state = autosetup.remove_queue(
-                self._runner, self._state, key, connected=key in self._printers
+            self._save(
+                autosetup.remove_queue(
+                    self._runner,
+                    copy.deepcopy(self._state),
+                    key,
+                    connected=key in self._printers,
+                )
             )
-            save_state(self._state_path, self._state)
 
     def setup_again(self, key: str) -> None:
         with self._lock:
             if key.startswith(MANUAL):
                 raise BadRequest("This queue was not set up by the add-on.")
             self._known(key)
-            before = copy.deepcopy(self._state)
-            self._state = autosetup.setup_again(
-                self._runner, self._state, key, self._paper_size
+            self._save(
+                autosetup.setup_again(
+                    self._runner, copy.deepcopy(self._state), key, self._paper_size
+                )
             )
-            if self._state != before:
-                save_state(self._state_path, self._state)

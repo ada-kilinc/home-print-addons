@@ -5,9 +5,9 @@ import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote
 
 import pytest
+from conftest import FIXTURES
 from fakes import FakeRunner
 from home_print_cups.manager import Manager
 from home_print_cups.state import QueueRecord, State, load_state, save_state
@@ -79,8 +79,9 @@ def _post(url, body=None):
         return err.code, json.loads(err.read() or b"{}")
 
 
-def _api(base, key, action):
-    return f"{base}api/printers/{quote(key, safe='')}/{action}"
+def _act(base, key, action, extra=None):
+    """The key goes in the body: Ingress decodes %2F in paths."""
+    return _post(f"{base}api/printers/{action}", {"key": key, **(extra or {})})
 
 
 def test_other_ip_gets_403(setup):
@@ -130,13 +131,13 @@ def test_manual_queue_listed_and_left_alone(setup):
     assert manual["connection"] == "other" and manual["chosen_by"] == "manual"
     assert manual["status"] == "ready"
     assert not any("DeskJet_Test" in c for c in runner.lpadmin_calls())
-    status, _ = _post(_api(base, "queue:DeskJet_Test", "driver"), {"driver": "x"})
+    status, _ = _act(base, "queue:DeskJet_Test", "driver", {"driver": "x"})
     assert status == 400
 
 
 def test_change_driver_calls_set_driver(setup, tmp_path):
     runner, _, _, base = setup()
-    status, _ = _post(_api(base, SAMSUNG, "driver"), {"driver": "drv:///other.ppd"})
+    status, _ = _act(base, SAMSUNG, "driver", {"driver": "drv:///other.ppd"})
     assert status == 200
     assert "drv:///other.ppd" in runner.lpadmin_calls()[-1]
     assert load_state(tmp_path / "state.json").queues[SAMSUNG].chosen_by == "user"
@@ -144,19 +145,90 @@ def test_change_driver_calls_set_driver(setup, tmp_path):
 
 def test_bad_body_is_400(setup):
     _, _, _, base = setup()
-    assert _post(_api(base, SAMSUNG, "driver"), {"nope": 1})[0] == 400
+    assert _act(base, SAMSUNG, "driver", {"nope": 1})[0] == 400
+    assert _post(base + "api/printers/remove", {"nope": 1})[0] == 400
+
+
+def test_key_with_slashes(setup, tmp_path):
+    """Printers without a serial have URI keys ("uri:usb://..."). Ingress would
+    turn an escaped key in the path back into slashes, so keys go in the body."""
+    runner = _runner()
+    runner.outputs["lpinfo -l --include-schemes usb -v"] = (
+        FIXTURES / "lpinfo_lv_twins.txt"
+    ).read_text()
+    _, _, _, base = setup(runner=runner)
+    key = "uri:usb://Brother/HL-1110%20series?interface=1"
+    assert _act(base, key, "remove")[0] == 200
+    data = json.loads(_get(base + "api/printers")[1])
+    assert next(p for p in data["printers"] if p["key"] == key)["status"] == "ignored"
+
+
+def test_failed_remove_keeps_the_queue(setup):
+    """lpadmin -x failing must not drop the record, or the next scan would
+    set the printer up again as Name_2."""
+    runner, manager, _, base = setup()
+    runner.fail["lpadmin -x"] = "lpadmin: Unable to connect to server"
+    assert _act(base, SAMSUNG, "remove")[0] == 502
+    manager.tick()
+    manager.tick()
+    data = json.loads(_get(base + "api/printers")[1])
+    samsung = next(p for p in data["printers"] if p["key"] == SAMSUNG)
+    assert samsung["queue"] == "Samsung_SCX-4623F_Series"
+    assert samsung["status"] == "ready"
+    assert not any("Samsung_SCX-4623F_Series_2" in c for c in runner.lpadmin_calls())
+
+
+def _manager(tmp_path, runner, flag=None):
+    return Manager(
+        runner=runner,
+        state_path=tmp_path / "state.json",
+        paper_size="A4",
+        port_busy_flag=flag or tmp_path / "port-631-busy",
+    )
+
+
+def test_usb_printer_waits_one_scan_for_ipp_usb(tmp_path):
+    """ipp-usb announces a driverless printer a few seconds after the usb
+    backend sees it; set up a usb:// queue only once a second scan agrees."""
+    runner = _runner()
+    manager = _manager(tmp_path, runner)
+    manager.tick()
+    assert runner.lpadmin_calls() == []
+    manager.tick()
+    assert any("Samsung_SCX-4623F_Series" in c for c in runner.lpadmin_calls())
+
+
+def test_port_busy_skips_the_scan(tmp_path):
+    """With another CUPS on port 631, never touch it."""
+    flag = tmp_path / "port-631-busy"
+    flag.touch()
+    runner = _runner()
+    _manager(tmp_path, runner, flag).tick()
+    assert runner.calls == []
+
+
+def test_scan_survives_unexpected_errors(tmp_path, monkeypatch):
+    """A full or read-only SD card must not kill the scan thread."""
+
+    def broken(*_):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr("home_print_cups.manager.save_state", broken)
+    manager = _manager(tmp_path, _runner())
+    manager.tick()
+    manager.tick()
 
 
 def test_unknown_key_404(setup):
     _, _, _, base = setup()
-    assert _post(_api(base, "usb:NOPE", "test-page"))[0] == 404
-    assert _post(_api(base, SAMSUNG, "explode"))[0] == 404
+    assert _act(base, "usb:NOPE", "test-page")[0] == 404
+    assert _act(base, SAMSUNG, "explode")[0] == 404
 
 
 def test_cups_error_502(setup):
     runner, _, _, base = setup()
     runner.fail["lp -d"] = "lp: The printer or class does not exist."
-    status, body = _post(_api(base, SAMSUNG, "test-page"))
+    status, body = _act(base, SAMSUNG, "test-page")
     assert status == 502 and body == {
         "error": "lp: The printer or class does not exist."
     }
@@ -164,7 +236,7 @@ def test_cups_error_502(setup):
 
 def test_test_page_prints_cups_testprint(setup):
     runner, _, _, base = setup()
-    assert _post(_api(base, SAMSUNG, "test-page"))[0] == 200
+    assert _act(base, SAMSUNG, "test-page")[0] == 200
     assert runner.calls[-1] == [
         "lp",
         "-d",
@@ -175,12 +247,12 @@ def test_test_page_prints_cups_testprint(setup):
 
 def test_remove_and_set_up_again(setup):
     runner, _, _, base = setup()
-    assert _post(_api(base, SAMSUNG, "remove"))[0] == 200
+    assert _act(base, SAMSUNG, "remove")[0] == 200
     data = json.loads(_get(base + "api/printers")[1])
     assert next(p for p in data["printers"] if p["key"] == SAMSUNG)["status"] == (
         "ignored"
     )
-    assert _post(_api(base, SAMSUNG, "setup-again"))[0] == 200
+    assert _act(base, SAMSUNG, "setup-again")[0] == 200
     data = json.loads(_get(base + "api/printers")[1])
     assert next(p for p in data["printers"] if p["key"] == SAMSUNG)["status"] == (
         "ready"

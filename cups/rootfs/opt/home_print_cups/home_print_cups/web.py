@@ -7,7 +7,7 @@ import logging
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from .cups import CupsError
 from .manager import BadRequest, Manager, NotFound
@@ -86,23 +86,29 @@ def make_server(
         def do_POST(self) -> None:
             if not self._allowed():
                 return
-            parts = urlsplit(self.path).path.split("/")
+            # The printer's key goes in the body, not the path: Ingress
+            # decodes %2F, and keys of printers without a serial hold URIs.
+            path = urlsplit(self.path).path
             try:
-                if parts == ["", "api", "rescan"]:
+                if path == "/api/rescan":
                     manager.rescan()
-                elif len(parts) == 5 and parts[:3] == ["", "api", "printers"]:
-                    key, action = unquote(parts[3]), parts[4]
+                elif path.startswith("/api/printers/"):
+                    action = path.removeprefix("/api/printers/")
                     if action not in ACTIONS:
                         raise NotFound(action)
+                    body = self._body()
+                    key = body.get("key")
+                    if not isinstance(key, str) or not key:
+                        raise BadRequest('Send {"key": "<printer key>"}.')
                     if action == "driver":
-                        driver = self._body().get("driver")
+                        driver = body.get("driver")
                         if not isinstance(driver, str) or not driver:
                             raise BadRequest('Send {"driver": "<name>"}.')
                         manager.set_driver(key, driver)
                     else:
                         getattr(manager, ACTIONS[action])(key)
                 else:
-                    raise NotFound(self.path)
+                    raise NotFound(path)
             except NotFound:
                 self._json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             except BadRequest as err:
@@ -113,8 +119,8 @@ def make_server(
                 self._json(HTTPStatus.OK, {})
 
         def _body(self) -> dict:
-            length = int(self.headers.get("Content-Length") or 0)
             try:
+                length = int(self.headers.get("Content-Length") or 0)
                 data = json.loads(self.rfile.read(length) or b"{}")
             except ValueError as err:
                 raise BadRequest("Body is not JSON.") from err
