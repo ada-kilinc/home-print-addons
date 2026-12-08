@@ -1,0 +1,73 @@
+name: CUPS weekly package check
+
+# Debian ships security fixes for CUPS and the drivers, but the add-on image
+# only picks them up when we rebuild it. Every Monday, build the image and
+# compare its packages with cups/packages.lock; open (or update) an issue
+# when they differ. Release refreshes the lock file.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  push:
+    branches: [cups-dev]
+    paths:
+      - .github/workflows/cups-weekly.yml
+      - cups/packages.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: cups
+          platforms: linux/amd64
+          build-args: BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:trixie
+          tags: home-print-cups:weekly
+          load: true
+          no-cache: true
+
+      - name: Compare packages
+        id: diff
+        run: |
+          docker run --rm --entrypoint dpkg-query home-print-cups:weekly \
+            -W -f '${Package} ${Version}\n' | sort > new.lock
+          if python3 scripts/cups_package_diff.py cups/packages.lock new.lock > changes.txt; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            cat changes.txt
+          fi
+
+      - name: Open or update the issue
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Debian packages in the Home Print CUPS image changed since the last release:"
+            echo
+            echo '```'
+            cat changes.txt
+            echo '```'
+            echo
+            echo "Rebuild and release the add-on, and refresh \`cups/packages.lock\`."
+          } > body.md
+          gh label create cups-image-update --color d93f0b \
+            --description "The CUPS add-on image needs a rebuild" 2>/dev/null || true
+          issue=$(gh issue list --label cups-image-update --state open --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file body.md
+          else
+            gh issue create --title "Rebuild Home Print CUPS: Debian packages changed" \
+              --label cups-image-update --body-file body.md
+          fi
