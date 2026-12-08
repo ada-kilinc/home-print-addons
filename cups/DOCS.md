@@ -62,6 +62,8 @@ Queues you add yourself with CUPS's command-line tools show as
   Stop the other add-on and restart this one.
 - **Two identical printers without serial numbers** look the same to CUPS,
   so only one of them can be shared. Most printers report a serial number.
+- **Ink levels** may not show up in Home Print until the queue has printed
+  something: CUPS reads them from the printer while it sends a job.
 - Queues and settings are kept in the add-on's data, so they survive
   updates and are included in backups.
 - Home Assistant's built-in IPP integration may also discover the queues.

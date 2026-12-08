@@ -17,7 +17,7 @@ Shares a printer plugged into your Home Assistant machine with USB. It runs CUPS
 
 ![The add-on's Printers page with two USB printers](docs/images/cups-page.png)
 
-**What has been tested:** printing from Home Print through the add-on's CUPS to a virtual printer, in CI on every change and on a Raspberry Pi 4. **What hasn't:** real USB printers and most of the drivers. If you try it, please [report your printer](https://github.com/ada-kilinc/home-print-addons/issues/new?template=usb-printer.yml), whether it worked or not. See the [add-on's documentation](cups/DOCS.md) for details.
+**What has been tested:** printing from Home Print through the add-on's CUPS to a virtual printer in CI on every change, and on a Raspberry Pi 4, where a job from Home Print reached a network printer's queue (held, so no paper). **What hasn't:** real USB printers and most of the drivers. If you try it, please [report your printer](https://github.com/ada-kilinc/home-print-addons/issues/new?template=usb-printer.yml), whether it worked or not. See the [add-on's documentation](cups/DOCS.md) for details.
 
 ## Contributing
 
