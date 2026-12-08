@@ -13,9 +13,10 @@ whether it worked or not.
 ## Setup
 
 1. Plug the printer into the Home Assistant machine with USB and turn it on.
-2. Install and start this add-on.
-3. Open **Printers** in the sidebar. Within a minute the printer shows up
-   with a queue and a driver.
+2. Install and start this add-on. To get **Printers** in the sidebar, turn
+   on **Show in sidebar** on the add-on's Info tab (admins only see it).
+3. Open **Printers** (or **Open web UI**). Within a minute the printer shows
+   up with a queue and a driver.
 4. Go to **Settings → Devices & services**. Home Print shows the queue as a
    discovered printer at your Home Assistant's address. Add it.
 

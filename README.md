@@ -11,8 +11,8 @@ Shares a printer plugged into your Home Assistant machine with USB. It runs CUPS
 
 [![Add this repository to Home Assistant.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fada-kilinc%2Fhome-print-addons)
 
-1. Add this repository to the add-on store (button above), install **Home Print CUPS** and start it.
-2. Plug the printer in. Within a minute it shows up on the add-on's **Printers** page in the sidebar.
+1. Add this repository to the add-on store (button above), install **Home Print CUPS** and start it. Turn on **Show in sidebar** to get its **Printers** page there.
+2. Plug the printer in. Within a minute it shows up on the **Printers** page.
 3. Add the discovered printer in **Settings → Devices & services**.
 
 ![The add-on's Printers page with two USB printers](docs/images/cups-page.png)
