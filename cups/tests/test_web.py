@@ -29,16 +29,6 @@ def _runner(queues=""):
     return runner
 
 
-@pytest.fixture(autouse=True)
-def _sockets():
-    """The Home Assistant test plugin blocks sockets; these tests need one."""
-    try:
-        import pytest_socket
-    except ImportError:
-        return
-    pytest_socket.enable_socket()
-
-
 @pytest.fixture
 def setup(tmp_path):
     def make(runner=None, allowed_ip="127.0.0.1", port_flag=None):
