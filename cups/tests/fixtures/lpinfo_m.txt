@@ -1,0 +1,96 @@
+# captured from home-print-cups 0.1.0-dev.1 image (lpinfo -m), filtered to the models the tests use plus distractors
+drv:///brlaser.drv/br1110.ppd Brother HL-1110 series, using Owl-Maintain/brlaser v6.2.7
+drv:///generic-brf.drv/gen-brf.ppd Generic Braille embosser, 1.0
+drv:///cupsfilters.drv/pwgrast.ppd Generic IPP Everywhere Printer
+foo2zjs:0/ppd/foo2zjs/Generic-OAKT_Printer.ppd Generic OAKT Printer Foomatic/foo2oak (recommended)
+gutenprint.5.3://pcl-g_4_l/expert Generic PCL 4 LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_4/expert Generic PCL 4 Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_4_a4/expert Generic PCL 4 Printer wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5_l/expert Generic PCL 5 LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5/expert Generic PCL 5 Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5_a4/expert Generic PCL 5 Printer wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5c_l/expert Generic PCL 5c LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5c/expert Generic PCL 5c Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5e_l/expert Generic PCL 5e LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_5e/expert Generic PCL 5e Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_6_lf_a4/expert Generic PCL 6 LF Printer wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_6_a4/expert Generic PCL 6 Printer wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_6_tabloid_a4/expert Generic PCL 6 Tabl Printer wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_6_l/expert Generic PCL 6/PCL XL LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_6/expert Generic PCL 6/PCL XL Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_c/expert Generic PCL Color Laser - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_c_l/expert Generic PCL Color Laser LF Printer - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_c_lf_a4/expert Generic PCL Color LF wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_c_tabloid_a4/expert Generic PCL Color Tabl wide margin - CUPS+Gutenprint v5.3.4
+gutenprint.5.3://pcl-g_c_a4/expert Generic PCL Color wide margin - CUPS+Gutenprint v5.3.4
+drv:///sample.drv/generpcl.ppd Generic PCL Laser Printer
+lsb/usr/cupsfilters/Generic-PDF_Printer-PDF.ppd Generic PDF Printer
+drv:///sample.drv/generic.ppd Generic PostScript Printer
+drv:///cupsfilters.drv/textonly.ppd Generic Text-Only Printer
+drv:///generic-ubrl.drv/gen-ubrl.ppd Generic UBRL generator, 1.0
+foo2zjs:0/ppd/foo2zjs/Generic-ZjStream_Printer.ppd Generic ZjStream Printer Foomatic/foo2zjs (recommended)
+hplip:0/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+hplip:1/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+hplip:2/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+hplip-data:0/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+hplip-data:1/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+hplip-data:2/ppd/hplip/HP/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+drv:///hpcups.drv/hp-deskjet_2700_series.ppd HP Deskjet 2700 Series, hpcups 3.22.10
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_1000.ppd HP LaserJet 1000 Foomatic/foo2zjs (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_1000.ppd HP LaserJet 1000, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1000.ppd HP LaserJet 1000, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1000.ppd HP LaserJet 1000, hpcups 3.22.10, requires proprietary plugin
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_1005.ppd HP LaserJet 1005 Foomatic/foo2zjs (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_1005_series.ppd HP LaserJet 1005 Series, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1005_series.ppd HP LaserJet 1005 Series, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1005_series.ppd HP LaserJet 1005 Series, hpcups 3.22.10, requires proprietary plugin
+gutenprint.5.3://hp-lj_1010/expert HP LaserJet 1010 - CUPS+Gutenprint v5.3.4
+hplip:0/ppd/hplip/HP/hp-laserjet_1010.ppd HP LaserJet 1010, hpcups 3.22.10
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1010.ppd HP LaserJet 1010, hpcups 3.22.10
+drv:///hpcups.drv/hp-laserjet_1010.ppd HP LaserJet 1010, hpcups 3.22.10
+gutenprint.5.3://hp-lj_1012/expert HP LaserJet 1012 - CUPS+Gutenprint v5.3.4
+hplip:0/ppd/hplip/HP/hp-laserjet_1012.ppd HP LaserJet 1012, hpcups 3.22.10
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1012.ppd HP LaserJet 1012, hpcups 3.22.10
+drv:///hpcups.drv/hp-laserjet_1012.ppd HP LaserJet 1012, hpcups 3.22.10
+gutenprint.5.3://hp-lj_1015/expert HP LaserJet 1015 - CUPS+Gutenprint v5.3.4
+hplip:0/ppd/hplip/HP/hp-laserjet_1015.ppd HP LaserJet 1015, hpcups 3.22.10
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1015.ppd HP LaserJet 1015, hpcups 3.22.10
+drv:///hpcups.drv/hp-laserjet_1015.ppd HP LaserJet 1015, hpcups 3.22.10
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_1018.ppd HP LaserJet 1018 Foomatic/foo2zjs-z1 (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+hplip:1/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+hplip:2/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+hplip-data:1/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+hplip-data:2/ppd/hplip/HP/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1018.ppd HP LaserJet 1018, hpcups 3.22.10, requires proprietary plugin
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_1020.ppd HP LaserJet 1020 Foomatic/foo2zjs-z1 (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+hplip:1/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+hplip:2/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+hplip-data:1/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+hplip-data:2/ppd/hplip/HP/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1020.ppd HP LaserJet 1020, hpcups 3.22.10, requires proprietary plugin
+gutenprint.5.3://hp-lj_1022/expert HP LaserJet 1022 - CUPS+Gutenprint v5.3.4
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_1022.ppd HP LaserJet 1022 Foomatic/foo2zjs-z1 (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_1022-pcl3.ppd HP LaserJet 1022 pcl3, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_1022-pcl3.ppd HP LaserJet 1022 pcl3, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1022-pcl3.ppd HP LaserJet 1022 pcl3, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_1022-zjs.ppd HP LaserJet 1022 zjs, hpcups 3.22.10, requires proprietary plugin
+drv:///splix-samsung.drv/scx4600.ppd Samsung SCX-4600, 2.0.0
+drv:///splix-samsung.drv/scx4623f.ppd Samsung SCX-4623f, 2.0.0
+drv:///splix-samsung.drv/scx4623fw.ppd Samsung SCX-4623fw, 2.0.0
+everywhere IPP Everywhere
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_Pro_P1102.ppd HP LaserJet Pro P1102 Foomatic/foo2zjs-z2 (recommended)
+foo2zjs:0/ppd/foo2zjs/HP-LaserJet_Pro_P1102w.ppd HP LaserJet Pro P1102w Foomatic/foo2zjs-z2 (recommended)
+hplip:0/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip:1/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip:2/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip-data:1/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip-data:2/ppd/hplip/HP/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_professional_p1102.ppd HP LaserJet Professional p1102, hpcups 3.22.10, requires proprietary plugin
+hplip:0/ppd/hplip/HP/hp-laserjet_professional_p1102w.ppd HP LaserJet Professional p1102w, hpcups 3.22.10, requires proprietary plugin
+hplip-data:0/ppd/hplip/HP/hp-laserjet_professional_p1102w.ppd HP LaserJet Professional p1102w, hpcups 3.22.10, requires proprietary plugin
+drv:///hpcups.drv/hp-laserjet_professional_p1102w.ppd HP LaserJet Professional p1102w, hpcups 3.22.10, requires proprietary plugin
