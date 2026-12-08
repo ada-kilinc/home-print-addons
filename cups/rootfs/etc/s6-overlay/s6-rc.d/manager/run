@@ -1,0 +1,17 @@
+#!/command/with-contenv bashio
+# Task 2 stub: only the optional virtual printer. Task 7 replaces this with
+# the Python manager (Printers page + USB auto-setup).
+for _ in $(seq 30); do lpstat -r >/dev/null 2>&1 && break; sleep 1; done
+# Options come from /data/options.json, not the Supervisor API, so the image
+# also runs in CI.
+if [ "$(jq -r '.virtual_printer // false' /data/options.json)" = true ]; then
+  mkdir -p /tmp/virtual-spool
+  ippeveprinter -p 8501 -r off -k -d /tmp/virtual-spool \
+    -f application/pdf,image/jpeg,image/pwg-raster "Home Print Virtual" &
+  for _ in $(seq 30); do ipptool -q ipp://localhost:8501/ipp/print get-printer-attributes.test 2>/dev/null && break; sleep 1; done
+  lpadmin -p Home_Print_Virtual -E -v ipp://localhost:8501/ipp/print -m everywhere -o printer-is-shared=true \
+    || bashio::log.error "Could not set up the virtual printer"
+  wait
+else
+  exec sleep infinity
+fi

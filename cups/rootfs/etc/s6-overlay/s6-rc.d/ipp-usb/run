@@ -1,0 +1,4 @@
+#!/command/with-contenv bashio
+# Driverless printing for USB printers that speak IPP-over-USB. It listens on
+# loopback only (ipp-usb's default); CUPS shares the queue on the network.
+exec ipp-usb standalone

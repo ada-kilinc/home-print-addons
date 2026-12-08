@@ -11,3 +11,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY rootfs /
+
+# CUPS state lives in /data/cups (see init-data); the image copy is the seed.
+RUN mv /etc/cups /etc/cups.image && ln -s /data/cups /etc/cups

@@ -1,0 +1,15 @@
+#!/command/with-contenv bashio
+# Announce only on the LAN interface (the one with the default route) and on
+# loopback (ipp-usb announces there). On Home Assistant OS the host network
+# also has Docker bridges; announcing those addresses would send Home Print
+# and laptops to IPs they can't reach.
+iface=$(awk '$2 == "00000000" { print $1; exit }' /proc/net/route)
+mkdir -p /run/avahi
+if [ -n "$iface" ]; then
+  sed "s/^#allow-interfaces=.*/allow-interfaces=${iface},lo/" /etc/avahi/avahi-daemon.conf > /run/avahi/avahi-daemon.conf
+  bashio::log.info "Announcing printers on ${iface}"
+else
+  cp /etc/avahi/avahi-daemon.conf /run/avahi/avahi-daemon.conf
+  bashio::log.warning "No default route; announcing printers on every interface"
+fi
+exec avahi-daemon --no-chroot --no-drop-root --no-rlimits -f /run/avahi/avahi-daemon.conf

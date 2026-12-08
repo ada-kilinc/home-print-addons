@@ -1,0 +1,10 @@
+#!/command/with-contenv bashio
+# Keep CUPS state (queues, PPDs) in /data so it survives updates and is in
+# backups. cupsd.conf always comes from the image so a new release can change it.
+set -e
+if [ ! -d /data/cups ]; then
+  bashio::log.info "First start: creating /data/cups"
+  cp -a /etc/cups.image /data/cups
+fi
+cp /etc/cups.image/cupsd.conf /data/cups/cupsd.conf
+mkdir -p /run/cups
