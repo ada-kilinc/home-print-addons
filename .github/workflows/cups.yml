@@ -1,0 +1,64 @@
+# Home Print CUPS add-on: build both images on every change. Pushes to
+# cups-dev publish test images and cups-v* tags publish releases, both
+# tagged with the version in cups/config.yaml. There is no GitHub Release
+# for the add-on: HACS installs the integration from releases.
+name: CUPS add-on
+
+on:
+  push:
+    branches: [cups-dev]
+    tags: ["cups-v*"]
+    paths: ["cups/**", ".github/workflows/cups.yml"]
+  pull_request:
+    paths: ["cups/**", ".github/workflows/cups.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cups-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Image (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+          - arch: aarch64
+            platform: linux/arm64
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the add-on version
+        id: meta
+        run: echo "version=$(yq '.version' cups/config.yaml)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+        if: matrix.arch == 'aarch64'
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: cups
+          platforms: ${{ matrix.platform }}
+          build-args: BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base-debian:trixie
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.arch }}-home-print-cups:${{ steps.meta.outputs.version }}
+          load: true
+
+      - name: Check driver packages
+        if: matrix.arch == 'amd64'
+        run: cups/tests/check_drivers.sh "ghcr.io/${{ github.repository_owner }}/amd64-home-print-cups:${{ steps.meta.outputs.version }}"
+
+      - name: Push
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/cups-dev' || startsWith(github.ref, 'refs/tags/cups-v'))
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "ghcr.io/${{ github.repository_owner }}/${{ matrix.arch }}-home-print-cups:${{ steps.meta.outputs.version }}"

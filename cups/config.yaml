@@ -1,0 +1,25 @@
+name: Home Print CUPS
+version: 0.1.0-dev.0
+slug: home_print_cups
+description: Share USB printers plugged into Home Assistant with Home Print and your network.
+url: https://github.com/ada-kilinc/home-print/tree/main/cups
+stage: experimental
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/ada-kilinc/{arch}-home-print-cups
+init: false
+usb: true
+udev: true
+host_network: true
+ingress: true
+ingress_port: 8632
+panel_admin: true
+panel_icon: mdi:printer
+panel_title: Printers
+options:
+  paper_size: A4
+  virtual_printer: false
+schema:
+  paper_size: list(A4|Letter)
+  virtual_printer: bool
