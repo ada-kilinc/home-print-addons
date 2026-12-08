@@ -1,0 +1,25 @@
+# synthetic: format from lpinfo(8) -l -v; values made up
+Device: uri = usb://Samsung/SCX-4623F%20Series?serial=Z5ZDBJBZ00123&interface=1
+        class = direct
+        info = Samsung SCX-4623F Series
+        make-and-model = Samsung SCX-4623F Series
+        device-id = MFG:Samsung;CMD:GDI;MDL:SCX-4623F Series;CLS:PRINTER;MODE:SCN;STATUS:IDLE;
+        location = 
+Device: uri = socket
+        class = network
+        info = AppSocket/HP JetDirect
+        make-and-model = Unknown
+        device-id = 
+        location = 
+Device: uri = usb://HP/DeskJet%202700%20series?serial=CN12A3B4C5&interface=1
+        class = direct
+        info = HP DeskJet 2700 series
+        make-and-model = HP DeskJet 2700 series
+        device-id = MANUFACTURER:HP;COMMAND SET:PCL3GUI,URF,PWG;MODEL:DeskJet 2700 series;CLASS:PRINTER;
+        location = 
+Device: uri = ipp
+        class = network
+        info = Internet Printing Protocol (ipp)
+        make-and-model = Unknown
+        device-id = 
+        location = 

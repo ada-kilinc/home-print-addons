@@ -1,0 +1,7 @@
+# synthetic: format from avahi-browse(1) -r -p -t _ipp._tcp; ipp-usb TXT keys usb_SER/usb_MFG/usb_MDL assumed
++;lo;IPv4;HP\032DeskJet\0322700\032series\032\091USB\093;_ipp._tcp;local
+=;lo;IPv4;HP\032DeskJet\0322700\032series\032\091USB\093;_ipp._tcp;local;localhost;127.0.0.1;60000;"usb_SER=CN12A3B4C5" "usb_MDL=DeskJet 2700 series" "usb_MFG=HP" "ty=HP DeskJet 2700 series" "rp=ipp/print" "txtvers=1"
+=;lo;IPv6;HP\032DeskJet\0322700\032series\032\091USB\093;_ipp._tcp;local;localhost;::1;60000;"usb_SER=CN12A3B4C5" "usb_MDL=DeskJet 2700 series" "usb_MFG=HP" "ty=HP DeskJet 2700 series" "rp=ipp/print" "txtvers=1"
+=;lo;IPv4;Home_Print_Virtual\032\064\032home-print-cups;_ipp._tcp;local;home-print-cups.local;127.0.0.1;631;"rp=printers/Home_Print_Virtual" "ty=Printer - IPP Everywhere" "txtvers=1"
+=;end0;IPv4;HP\032DeskJet\0324670;_ipp._tcp;local;HP1234.local;192.168.68.20;631;"rp=ipp/print" "ty=HP DeskJet 4670" "usb_MFG=HP"
+=;lo;IPv4;Canon\032G3010\032\091USB\093;_ipp._tcp;local;localhost;127.0.0.1;60001;"usb_MDL=G3010 series" "usb_MFG=Canon" "ty=Canon G3010 series" "rp=ipp/print"

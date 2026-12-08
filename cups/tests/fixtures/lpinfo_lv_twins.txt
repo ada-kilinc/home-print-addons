@@ -1,0 +1,13 @@
+# synthetic: two identical printers that report no serial number
+Device: uri = usb://Brother/HL-1110%20series?interface=1
+        class = direct
+        info = Brother HL-1110 series
+        make-and-model = Brother HL-1110 series
+        device-id = MFG:Brother;CMD:PJL,HBP;MDL:HL-1110 series;CLS:PRINTER;
+        location = 
+Device: uri = usb://Brother/HL-1110%20series?interface=1&location=2
+        class = direct
+        info = Brother HL-1110 series
+        make-and-model = Brother HL-1110 series
+        device-id = MFG:Brother;CMD:PJL,HBP;MDL:HL-1110 series;CLS:PRINTER;
+        location = 
