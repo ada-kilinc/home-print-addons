@@ -1,2 +1,15 @@
 #!/command/with-contenv bashio
+# With host networking a second CUPS (another add-on) would own port 631.
+# Don't fight it: say so in the log and on the Printers page.
+flag=/run/home-print-cups/port-631-busy
+mkdir -p /run/home-print-cups
+rm -f "$flag"
+# bashio turns on errexit, so catch curl's exit code; 7 = nothing listening.
+rc=0
+curl -s -o /dev/null --max-time 3 http://127.0.0.1:631/ || rc=$?
+if [ "$rc" -ne 7 ]; then
+  touch "$flag"
+  bashio::log.error "Port 631 is already in use, probably by another CUPS add-on. Stop it and restart Home Print CUPS."
+  exec sleep infinity
+fi
 exec cupsd -f

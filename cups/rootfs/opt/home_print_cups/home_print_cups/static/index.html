@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Printers</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Printers</h1>
+      <button id="rescan" type="button">Rescan</button>
+    </header>
+    <main>
+      <p id="port-busy" class="banner error" hidden>
+        Port 631 is already in use, probably by another CUPS add-on. Stop it
+        and restart Home Print CUPS.
+      </p>
+      <p id="scheduler-down" class="banner error" hidden>
+        CUPS is not running. Check the add-on's log.
+      </p>
+      <p id="message" class="banner error" hidden></p>
+      <p class="banner note">
+        USB support is experimental. Plug a printer in and it is set up within
+        a minute. Did it work, or not?
+        <a
+          href="https://github.com/ada-kilinc/home-print/issues/new?template=usb-printer.yml"
+          target="_blank"
+          rel="noopener"
+          >Tell us your printer model</a
+        >.
+      </p>
+      <p id="empty" class="empty" hidden>
+        No printers yet. Plug a USB printer into this machine.
+      </p>
+      <ul id="printers"></ul>
+    </main>
+
+    <dialog id="driver-dialog">
+      <form method="dialog">
+        <h2>Choose a driver</h2>
+        <p id="driver-for"></p>
+        <input id="driver-search" type="search" placeholder="Model, e.g. LaserJet 1020" />
+        <ul id="driver-list"></ul>
+        <menu><button value="cancel">Cancel</button></menu>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>

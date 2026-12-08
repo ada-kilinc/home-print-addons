@@ -25,6 +25,15 @@ start
 wait_queue
 echo "ok: queue"
 
+# The Printers page answers, but only to the Ingress proxy (172.30.32.2).
+for _ in $(seq 30); do
+  code=$(docker exec "$name" curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8632/ || true)
+  [ "$code" = 403 ] && break
+  sleep 1
+done
+[ "$code" = 403 ] || { echo "FAIL: Printers page gave $code to 127.0.0.1, want 403"; docker logs "$name" | tail -30; exit 1; }
+echo "ok: page refuses other clients"
+
 if [ "${SKIP_MDNS:-0}" = 1 ]; then
   echo "SKIPPED: mDNS check (SKIP_MDNS=1)"
 else

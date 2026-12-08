@@ -25,7 +25,18 @@ class FakeRunner:
         for prefix, message in self.fail.items():
             if line.startswith(prefix):
                 raise CupsError(message)
+        if args[0] == "lpadmin":
+            self._lpadmin(args)
         return self.outputs.get(line, "")
+
+    def _lpadmin(self, args):
+        """Keep ``lpstat -e`` in step with the queues lpadmin adds and deletes."""
+        queues = self.outputs["lpstat -e"].split()
+        if "-p" in args and args[args.index("-p") + 1] not in queues:
+            queues.append(args[args.index("-p") + 1])
+        if "-x" in args:
+            queues.remove(args[args.index("-x") + 1])
+        self.outputs["lpstat -e"] = "".join(q + "\n" for q in queues)
 
     def lpadmin_calls(self):
         return [c for c in self.calls if c[0] == "lpadmin"]
