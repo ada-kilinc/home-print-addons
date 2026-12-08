@@ -21,3 +21,4 @@ Home Assistant add-ons for the Home Print integration (github.com/ada-kilinc/hom
 2. **Read options from `/data/options.json` with jq**, not `bashio::config`: the latter calls the Supervisor API, so the image wouldn't run in CI.
 3. **Host networking means one CUPS per machine.** cupsd's run script checks port 631 first and tells the user (log and Printers page) instead of fighting another CUPS add-on.
 4. **binNMU versions (`+b1`) differ per architecture.** `cups/packages.lock` comes from the amd64 image, because that's what the weekly check builds.
+5. **Add-ons get one icon and one logo, no dark variants.** The Supervisor reads only `icon.png` and `logo.png`, so they must read on light and dark backgrounds: no near-black outlines or text.
