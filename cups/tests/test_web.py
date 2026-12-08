@@ -135,6 +135,16 @@ def test_manual_queue_listed_and_left_alone(setup):
     assert status == 400
 
 
+def test_network_printers_are_not_listed(setup):
+    """`lpstat -e` also lists printers CUPS merely sees on the network (and our
+    own shared queues, announced back). Only real queues belong on the page."""
+    runner = _runner("DeskJet_Test\nHP_DeskJet_4670_series_6DA656\n")
+    _, _, _, base = setup(runner=runner)
+    keys = [p["key"] for p in json.loads(_get(base + "api/printers")[1])["printers"]]
+    assert "queue:DeskJet_Test" in keys
+    assert "queue:HP_DeskJet_4670_series_6DA656" not in keys
+
+
 def test_change_driver_calls_set_driver(setup, tmp_path):
     runner, _, _, base = setup()
     status, _ = _act(base, SAMSUNG, "driver", {"driver": "drv:///other.ppd"})

@@ -114,11 +114,12 @@ class Manager:
 
     def _queues(self) -> tuple[set[str], dict[str, str]]:
         try:
-            names = set(self._runner.run(["lpstat", "-e"]).split())
+            # Not `lpstat -e`: that also lists printers CUPS sees on the
+            # network, our own shared queues among them.
             statuses = parse_lpstat(self._runner.run(["lpstat", "-p"]))
         except CupsError:
             return set(), {}
-        return names, statuses
+        return set(statuses), statuses
 
     def overview(self) -> dict[str, Any]:
         with self._lock:
