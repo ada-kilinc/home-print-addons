@@ -1,16 +1,15 @@
 # Home Print CUPS add-on: build both images on every change. Pushes to
-# cups-dev publish test images and cups-v* tags publish releases, both
-# tagged with the version in cups/config.yaml. There is no GitHub Release
-# for the add-on: HACS installs the integration from releases.
+# main publish test images and cups-v* tags publish releases, both tagged
+# with the version in cups/config.yaml, which is what the Supervisor reads.
 name: CUPS add-on
 
 on:
   push:
-    branches: [cups-dev]
+    branches: [main]
     tags: ["cups-v*"]
-    paths: ["cups/**", ".github/workflows/cups.yml"]
+    paths: ["cups/**", "tests/**", ".github/workflows/cups.yml"]
   pull_request:
-    paths: ["cups/**", ".github/workflows/cups.yml"]
+    paths: ["cups/**", "tests/**", ".github/workflows/cups.yml"]
   workflow_dispatch:
 
 permissions:
@@ -61,17 +60,24 @@ jobs:
         if: matrix.arch == 'amd64'
         run: cups/tests/smoke.sh "ghcr.io/${{ github.repository_owner }}/amd64-home-print-cups:${{ steps.meta.outputs.version }}"
 
+      # The end-to-end test prints with Home Print's own IPP client.
+      - uses: actions/checkout@v4
+        if: matrix.arch == 'amd64'
+        with:
+          repository: ada-kilinc/home-print
+          path: home-print
+
       - uses: actions/setup-python@v5
         if: matrix.arch == 'amd64'
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements_test.txt
+          cache-dependency-path: home-print/requirements_test.txt
 
       - name: End to end (Home Print prints through the add-on, no paper)
         if: matrix.arch == 'amd64'
         run: |
-          pip install -r requirements_test.txt
+          pip install -r home-print/requirements_test.txt
           data=$(mktemp -d)
           echo '{"paper_size":"A4","virtual_printer":true}' > "$data/options.json"
           docker run -d --name hpc-e2e --network host -v "$data:/data" \
@@ -80,12 +86,12 @@ jobs:
             docker exec hpc-e2e lpstat -p Home_Print_Virtual >/dev/null 2>&1 && break
             sleep 1
           done
-          E2E_CUPS=1 E2E_CUPS_CONTAINER=hpc-e2e pytest -q cups/tests/e2e \
+          E2E_CUPS=1 E2E_CUPS_CONTAINER=hpc-e2e HOME_PRINT_PATH=home-print pytest -q cups/tests/e2e \
             || { docker logs hpc-e2e 2>&1 | tail -50; exit 1; }
           docker rm -f hpc-e2e
 
       - name: Push
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/cups-dev' || startsWith(github.ref, 'refs/tags/cups-v'))
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/cups-v'))
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "ghcr.io/${{ github.repository_owner }}/${{ matrix.arch }}-home-print-cups:${{ steps.meta.outputs.version }}"

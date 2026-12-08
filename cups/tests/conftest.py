@@ -8,8 +8,6 @@ import pytest
 sys.path.insert(
     0, str(Path(__file__).parents[1] / "rootfs" / "opt" / "home_print_cups")
 )
-# The e2e tests use Home Print's own client from the repository root.
-sys.path.insert(1, str(Path(__file__).parents[2]))
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

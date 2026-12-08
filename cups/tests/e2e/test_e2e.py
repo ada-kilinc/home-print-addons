@@ -1,8 +1,10 @@
 """Print through the add-on's CUPS with Home Print's own client, no paper.
 
 Needs the add-on container running with host networking and
-``virtual_printer: true``; see the e2e step in .github/workflows/cups.yml.
-Run with ``E2E_CUPS=1 E2E_CUPS_CONTAINER=<name> pytest -q cups/tests/e2e``.
+``virtual_printer: true``, and a checkout of ada-kilinc/home-print with its
+test requirements; see the e2e step in .github/workflows/cups.yml. Run with
+``E2E_CUPS=1 E2E_CUPS_CONTAINER=<name> HOME_PRINT_PATH=<checkout>
+pytest -q cups/tests/e2e``.
 On a Mac, whose own CUPS owns port 631, publish the ports elsewhere and set
 ``E2E_CUPS_PORT`` and ``E2E_PAGE_PORT``.
 """
@@ -10,18 +12,21 @@ On a Mac, whose own CUPS owns port 631, publish the ports elsewhere and set
 import asyncio
 import os
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 
-import aiohttp
 import pytest
 
-from custom_components.home_print.client import HomePrintClient
-from custom_components.home_print.models import PrintOptions
+if os.environ.get("E2E_CUPS") != "1":
+    pytest.skip("set E2E_CUPS=1 to run", allow_module_level=True)
 
-pytestmark = pytest.mark.skipif(
-    os.environ.get("E2E_CUPS") != "1", reason="set E2E_CUPS=1 to run"
-)
+sys.path.insert(0, os.environ.get("HOME_PRINT_PATH", "../home-print"))
+
+import aiohttp  # noqa: E402
+from custom_components.home_print.client import HomePrintClient  # noqa: E402
+from custom_components.home_print.models import PrintOptions  # noqa: E402
+
 QUEUE = "/printers/Home_Print_Virtual"
 CUPS_PORT = int(os.environ.get("E2E_CUPS_PORT", "631"))
 PAGE_PORT = int(os.environ.get("E2E_PAGE_PORT", "8632"))
@@ -40,6 +45,7 @@ async def _client(session):
     return HomePrintClient("127.0.0.1", CUPS_PORT, QUEUE, False, False, session)
 
 
+@pytest.mark.asyncio  # pytest-asyncio comes with Home Print's test requirements
 async def test_get_printer_attributes_via_cups():
     async with aiohttp.ClientSession() as session:
         attrs = await (await _client(session)).get_printer_attributes()
@@ -47,6 +53,7 @@ async def test_get_printer_attributes_via_cups():
     assert "application/pdf" in attrs["document-format-supported"]
 
 
+@pytest.mark.asyncio
 async def test_print_pdf_reaches_virtual_printer():
     async with aiohttp.ClientSession() as session:
         client = await _client(session)

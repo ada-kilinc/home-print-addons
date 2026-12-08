@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "0 6 * * 1"
   push:
-    branches: [cups-dev]
+    branches: [main]
     paths:
       - .github/workflows/cups-weekly.yml
       - cups/packages.lock

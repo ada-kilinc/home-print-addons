@@ -7,7 +7,7 @@ printer, and phones and computers on your network can print to them too.
 
 **This add-on is experimental.** It has been tested with a virtual printer,
 not yet with real USB printers or most of the drivers. If you try it, please
-[tell us how it went](https://github.com/ada-kilinc/home-print/issues/new?template=usb-printer.yml),
+[tell us how it went](https://github.com/ada-kilinc/home-print-addons/issues/new?template=usb-printer.yml),
 whether it worked or not.
 
 ## Setup
@@ -66,6 +66,6 @@ Queues you add yourself with CUPS's command-line tools show as
 
 ## Reporting a problem
 
-Use the [USB printer report](https://github.com/ada-kilinc/home-print/issues/new?template=usb-printer.yml).
+Use the [USB printer report](https://github.com/ada-kilinc/home-print-addons/issues/new?template=usb-printer.yml).
 It asks for the printer model, the driver shown on the Printers page and
 the add-on's log (**Log** tab).

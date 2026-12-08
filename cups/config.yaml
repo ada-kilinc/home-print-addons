@@ -2,7 +2,7 @@ name: Home Print CUPS
 version: 0.1.0-dev.2
 slug: home_print_cups
 description: Share USB printers plugged into Home Assistant with Home Print and your network.
-url: https://github.com/ada-kilinc/home-print/tree/main/cups
+url: https://github.com/ada-kilinc/home-print-addons/tree/main/cups
 stage: experimental
 arch:
   - aarch64

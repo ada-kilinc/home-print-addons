@@ -1,0 +1,9 @@
+.venv
+.superpowers/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# CI checks out Home Print here for the end-to-end test.
+/home-print/
