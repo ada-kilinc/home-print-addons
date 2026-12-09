@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- New queues keep accented letters as plain ones ("ÉCOSYS" becomes "ECOSYS") instead of dropping them.
+- A new queue can't get a name that differs from an existing one only in case.
+- The add-on's state file is written to disk safely, so a power cut can't leave it empty.
+- The icon and logo are readable in dark mode.
+
 ## 0.1.0
 
 First release, experimental.
