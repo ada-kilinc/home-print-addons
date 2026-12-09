@@ -84,7 +84,7 @@ def test_ipp_usb_without_serial_matches_by_model():
 
 def test_queue_name_sanitizes():
     assert queue_name("Brother", "HL-1110 series", set()) == "Brother_HL-1110_series"
-    assert queue_name("Kyocera", "ÉCOSYS P2135d", set()) == "Kyocera_COSYS_P2135d"
+    assert queue_name("Kyocera", "ÉCOSYS P2135d", set()) == "Kyocera_ECOSYS_P2135d"
     assert queue_name("A", "B", {"A_B"}) == "A_B_2"
     assert queue_name("A", "B", {"A_B", "A_B_2"}) == "A_B_3"
     assert len(queue_name("Make", "x" * 200, set())) <= 127
@@ -99,4 +99,9 @@ def test_queue_name_does_not_repeat_the_make():
 
 
 def test_queue_name_never_empty():
-    assert queue_name("", "ÉÉÉ", set()) == "Printer"
+    assert queue_name("", "日本", set()) == "Printer"
+
+
+def test_queue_name_taken_ignores_case():
+    # CUPS queue names are case-insensitive.
+    assert queue_name("HP", "LaserJet", {"hp_laserjet"}) == "HP_LaserJet_2"

@@ -50,5 +50,8 @@ def save_state(path: Path, state: State) -> None:
         "ignored": sorted(state.ignored),
     }
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    with tmp.open("w", encoding="utf-8") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())  # else a power cut can leave an empty state.json
     os.replace(tmp, path)

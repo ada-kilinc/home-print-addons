@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from urllib.parse import parse_qs, urlsplit
 
@@ -150,12 +151,14 @@ def merge_printers(
 def queue_name(make: str, model: str, taken: set[str]) -> str:
     """A CUPS queue name: letters, digits, ``_`` and ``-``; unique in ``taken``."""
     label = model if model.casefold().startswith(make.casefold()) else f"{make} {model}"
-    base = re.sub(r"\s+", "_", label.strip())
+    # NFKD splits "É" into "E" plus an accent, which the next filter drops.
+    base = re.sub(r"\s+", "_", unicodedata.normalize("NFKD", label).strip())
     base = re.sub(r"[^A-Za-z0-9_-]", "", base)
     base = re.sub(r"_+", "_", base).strip("_") or "Printer"
     name = base[:MAX_QUEUE_NAME]
+    taken = {t.casefold() for t in taken}  # CUPS ignores case in queue names
     n = 2
-    while name in taken:
+    while name.casefold() in taken:
         suffix = f"_{n}"
         name = base[: MAX_QUEUE_NAME - len(suffix)] + suffix
         n += 1
